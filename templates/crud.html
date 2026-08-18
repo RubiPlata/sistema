@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="encabezado-seccion">
+    <h2>{{ titulo }}</h2>
+    <button type="button" class="boton-primario" onclick="abrirModalAgregar()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar
+    </button>
+</div>
+
+<table class="tabla">
+    <thead>
+        <tr>
+            {% for campo in campos %}<th>{{ campo.label }}</th>{% endfor %}
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for registro in registros %}
+        <tr>
+            {% for campo in campos %}<td>{{ registro[campo.nombre] }}</td>{% endfor %}
+            <td class="celda-acciones">
+                <button type="button" class="icono-accion icono-editar"
+                    data-url="{{ url_for(endpoint_editar, id=registro._id) }}"
+                    {% for campo in campos %}data-{{ campo.nombre }}="{{ registro[campo.nombre] }}" {% endfor %}
+                    onclick="abrirModalEditar(this)" title="Editar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <a href="{{ url_for(endpoint_eliminar, id=registro._id) }}" class="icono-accion icono-eliminar"
+                   onclick="return confirm('¿Eliminar este registro?')" title="Eliminar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+        {% if not registros %}
+        <tr><td colspan="{{ campos|length + 1 }}" class="tabla-vacia">Todavía no hay registros. Da clic en "Agregar" para capturar el primero.</td></tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<div id="modalCrud" class="modal-fondo">
+    <div class="modal-caja">
+        <div class="modal-encabezado">
+            <h3 id="tituloModal">Agregar registro</h3>
+            <button type="button" class="modal-cerrar" onclick="cerrarModalCrud()">&times;</button>
+        </div>
+        <form id="formCrud" method="POST" action="{{ url_for(endpoint_guardar) }}">
+            {% for campo in campos %}
+            <div class="campo">
+                <label>{{ campo.label }}</label>
+                <input type="{{ campo.tipo }}" name="{{ campo.nombre }}" placeholder="{{ campo.placeholder|default('') }}" required>
+            </div>
+            {% endfor %}
+            <button type="submit" class="boton-primario boton-ancho">Guardar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function abrirModalAgregar() {
+    document.getElementById('formCrud').reset();
+    document.getElementById('formCrud').action = "{{ url_for(endpoint_guardar) }}";
+    document.getElementById('tituloModal').innerText = 'Agregar registro';
+    document.getElementById('modalCrud').classList.add('activo');
+}
+
+function abrirModalEditar(boton) {
+    const form = document.getElementById('formCrud');
+    form.action = boton.getAttribute('data-url');
+    document.getElementById('tituloModal').innerText = 'Editar registro';
+    form.querySelectorAll('[name]').forEach(function (input) {
+        const valor = boton.getAttribute('data-' + input.name);
+        input.value = valor !== null ? valor : '';
+    });
+    document.getElementById('modalCrud').classList.add('activo');
+}
+
+function cerrarModalCrud() {
+    document.getElementById('modalCrud').classList.remove('activo');
+}
+
+document.getElementById('modalCrud').addEventListener('click', function (e) {
+    if (e.target === this) cerrarModalCrud();
+});
+</script>
+{% endblock %}

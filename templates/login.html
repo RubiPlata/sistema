@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión · Sistema Manufacturero</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ====== ESTILOS EXCLUSIVOS PARA LOGIN ====== */
+        
+        .pagina-login {
+            background: var(--dark-soft);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-envoltura {
+            display: flex;
+            flex-direction: row;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ====== PANEL DE LA IMAGEN CON ANIMACIONES ====== */
+        .login-panel-imagen {
+            flex: 1.2;
+            position: relative;
+            overflow: hidden;
+            background: var(--dark-soft);
+        }
+
+        .login-panel-imagen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(135deg, rgba(217,138,61,0.3), rgba(30,22,14,0.7)),
+                url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=80') center/cover;
+            background-size: cover;
+            animation: zoomBackground 20s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes zoomBackground {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+
+        /* ====== PARTÍCULAS FLOTANTES ====== */
+        .particulas {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particula {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(217,138,61,0.4);
+            border-radius: 50%;
+            animation: flotarParticula linear infinite;
+        }
+
+        .particula:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; width: 8px; height: 8px; }
+        .particula:nth-child(2) { left: 25%; animation-duration: 15s; animation-delay: 2s; width: 4px; height: 4px; }
+        .particula:nth-child(3) { left: 40%; animation-duration: 10s; animation-delay: 4s; width: 6px; height: 6px; }
+        .particula:nth-child(4) { left: 55%; animation-duration: 14s; animation-delay: 1s; width: 10px; height: 10px; opacity: 0.3; }
+        .particula:nth-child(5) { left: 70%; animation-duration: 11s; animation-delay: 3s; width: 5px; height: 5px; }
+        .particula:nth-child(6) { left: 85%; animation-duration: 16s; animation-delay: 5s; width: 7px; height: 7px; }
+        .particula:nth-child(7) { left: 15%; animation-duration: 13s; animation-delay: 6s; width: 3px; height: 3px; }
+        .particula:nth-child(8) { left: 50%; animation-duration: 17s; animation-delay: 2s; width: 9px; height: 9px; opacity: 0.2; }
+        .particula:nth-child(9) { left: 75%; animation-duration: 12s; animation-delay: 7s; width: 4px; height: 4px; }
+        .particula:nth-child(10) { left: 90%; animation-duration: 14s; animation-delay: 4s; width: 6px; height: 6px; }
+
+        @keyframes flotarParticula {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ====== CONTENIDO SOBRE LA IMAGEN ====== */
+        .login-contenido-imagen {
+            position: absolute;
+            bottom: 80px;
+            left: 50px;
+            z-index: 3;
+            color: #fff;
+            max-width: 450px;
+        }
+
+        .login-contenido-imagen .logo-icono {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(217,138,61,0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(217,138,61,0.3);
+            margin-bottom: 20px;
+            animation: aparecerLogo 1s ease-out;
+        }
+
+        @keyframes aparecerLogo {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-contenido-imagen .logo-icono svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--primary);
+        }
+
+        .login-contenido-imagen .logo-icono span {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .login-contenido-imagen h2 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 32px;
+            font-weight: 400;
+            font-style: italic;
+            margin: 0 0 12px 0;
+            animation: aparecerTexto 1.2s ease-out;
+            text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+        }
+
+        @keyframes aparecerTexto {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-contenido-imagen p {
+            font-size: 15px;
+            opacity: 0.8;
+            line-height: 1.6;
+            animation: aparecerTexto 1.4s ease-out;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+
+        /* ====== PANEL DEL FORMULARIO ====== */
+        .login-panel-form {
+            flex: 1;
+            background: var(--light-cream);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 5%;
+            position: relative;
+            z-index: 5;
+        }
+
+        .login-panel-form::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark), var(--primary));
+            background-size: 200% 100%;
+            animation: gradienteMovil 3s ease-in-out infinite;
+        }
+
+        @keyframes gradienteMovil {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* ====== TOPBAR CON LOGO ====== */
+        .login-topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 48px;
+            animation: aparecerTopbar 0.8s ease-out;
+        }
+
+        @keyframes aparecerTopbar {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-topbar .login-icono {
+            font-size: 22px;
+            background: var(--dark-soft);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            animation: girarIcono 4s ease-in-out infinite;
+        }
+
+        @keyframes girarIcono {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .login-topbar .login-icono:hover {
+            transform: rotate(-10deg) scale(1.05);
+        }
+
+        .login-topbar h1 {
+            font-size: 20px;
+            color: var(--dark-soft);
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .login-topbar h1 span {
+            color: var(--primary);
+        }
+
+        .login-topbar .badge-version {
+            font-size: 10px;
+            background: var(--beige);
+            color: var(--text-light);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* ====== CUERPO DEL FORMULARIO ====== */
+        .login-cuerpo {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            animation: aparecerCuerpo 1s ease-out;
+        }
+
+        @keyframes aparecerCuerpo {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-eyebrow {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-eyebrow::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            max-width: 60px;
+        }
+
+        .login-cuerpo h2 {
+            font-size: 32px;
+            color: var(--dark-soft);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-cuerpo .subtitulo-form {
+            color: var(--text-medium);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        /* ====== FORMULARIO ====== */
+        .form-login {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .campo-login {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo-login label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-medium);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .campo-login label svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--text-light);
+        }
+
+        .campo-login-icono {
+            position: relative;
+        }
+
+        .campo-login-icono input {
+            padding: 13px 16px 13px 16px;
+            border: 2px solid var(--beige);
+            border-radius: var(--radius);
+            font-size: 15px;
+            background: #fff;
+            transition: var(--transition);
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .campo-login-icono input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(217,138,61,0.12);
+            transform: translateY(-1px);
+        }
+
+        .campo-login-icono input::placeholder {
+            color: var(--text-light);
+            opacity: 0.5;
+        }
+
+        .campo-login-icono svg {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-light);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .campo-login-icono input:focus + svg {
+            stroke: var(--primary);
+        }
+
+        /* ====== OPCIONES ADICIONALES ====== */
+        .login-opciones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-top: -4px;
+        }
+
+        .login-opciones label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-medium);
+            cursor: pointer;
+        }
+
+        .login-opciones label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .login-opciones a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .login-opciones a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* ====== BOTÓN ====== */
+        .boton-primario.boton-ancho {
+            width: 100%;
+            padding: 14px;
+            justify-content: center;
+            font-size: 15px;
+            margin-top: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .boton-primario.boton-ancho::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: brilloBoton 3s ease-in-out infinite;
+        }
+
+        @keyframes brilloBoton {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        /* ====== DIVISOR ====== */
+        .login-divisor {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 32px 0 20px;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .login-divisor::before,
+        .login-divisor::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--beige);
+        }
+
+        /* ====== PIE ====== */
+        .login-pie-v2 {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-top: 4px;
+        }
+
+        .login-pie-v2 a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .login-pie-v2 a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* ====== ALERTA ====== */
+        .alerta-error {
+            background: #F7DCD5;
+            color: #9A3324;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            margin-bottom: 18px;
+            border-left: 4px solid #B33F2E;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: vibrar 0.5s ease;
+        }
+
+        @keyframes vibrar {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .alerta-error svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            stroke: #B33F2E;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 992px) {
+            .login-panel-imagen {
+                display: none;
+            }
+            
+            .login-panel-form {
+                padding: 32px 24px;
+                min-height: 100vh;
+            }
+            
+            .login-panel-form::before {
+                top: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-cuerpo h2 {
+                font-size: 26px;
+            }
+            
+            .login-topbar h1 {
+                font-size: 17px;
+            }
+            
+            .login-opciones {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .login-contenido-imagen {
+                left: 20px;
+                bottom: 40px;
+            }
+            
+            .login-contenido-imagen h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="pagina-login">
+    <div class="login-envoltura">
+        <!-- ====== PANEL DE LA IMAGEN ====== -->
+        <div class="login-panel-imagen">
+            <!-- Partículas flotantes -->
+            <div class="particulas">
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+                <div class="particula"></div>
+            </div>
+
+            <!-- Contenido sobre la imagen -->
+            <div class="login-contenido-imagen">
+                <div class="logo-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                    <span>SISTEMA MANUFACTURERO</span>
+                </div>
+                <h2>"La eficiencia comienza con una visión clara"</h2>
+                <p>Gestiona tu producción, calidad y mantenimiento en un solo lugar.</p>
+            </div>
+        </div>
+
+        <!-- ====== PANEL DEL FORMULARIO ====== -->
+        <div class="login-panel-form">
+            <!-- Topbar -->
+            <div class="login-topbar">
+                <div class="login-icono">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                </div>
+                <h1>EMPRE<span>SA</span></h1>
+                <span class="badge-version">v2.0</span>
+            </div>
+
+            <!-- Cuerpo -->
+            <div class="login-cuerpo">
+                <p class="login-eyebrow">Acceso al sistema</p>
+                <h2>Bienvenido de nuevo</h2>
+                <p class="subtitulo-form">Ingresa tus credenciales para continuar</p>
+
+                <!-- Mensajes flash -->
+                {% with mensajes = get_flashed_messages() %}
+                    {% if mensajes %}
+                        <div class="alerta-error">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            {{ mensajes[0] }}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Formulario -->
+                <form method="POST" class="form-login">
+                    <div class="campo-login">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            Usuario
+                        </label>
+                        <div class="campo-login-icono">
+                            <input type="text" name="usuario" placeholder="Ingresa tu usuario" required autofocus>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="campo-login">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            Contraseña
+                        </label>
+                        <div class="campo-login-icono">
+                            <input type="password" name="clave" placeholder="••••••••" required>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="login-opciones">
+                        <label>
+                            <input type="checkbox" name="recordar" checked>
+                            Recordarme
+                        </label>
+                        <a href="#">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="boton-primario boton-ancho">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                            <polyline points="10 17 15 12 10 7"/>
+                            <line x1="15" y1="12" x2="3" y2="12"/>
+                        </svg>
+                        Iniciar sesión
+                    </button>
+                </form>
+
+                <div class="login-divisor">Sistema de gestión manufacturera</div>
+                <p class="login-pie-v2">
+                    ¿Problemas para entrar? <a href="#">Contacta a tu administrador</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
